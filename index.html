@@ -1817,10 +1817,16 @@ function showGeoTiffInfo(text) {
   if (!d) {
     d = document.createElement('div');
     d.id = 'geotiff-info';
-    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(0,0,0,.8);color:#fff;padding:8px 10px;font:12px monospace;white-space:pre-line;border-radius:6px;max-width:92vw';
+    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(0,0,0,.8);color:#fff;padding:8px 28px 8px 10px;font:12px monospace;white-space:pre-line;border-radius:6px;max-width:92vw';
     document.body.appendChild(d);
   }
   d.textContent = text;
+
+  const btn = document.createElement('span');
+  btn.textContent = '✕';
+  btn.style.cssText = 'position:absolute;top:4px;right:8px;cursor:pointer;font-size:14px';
+  btn.onclick = () => d.remove();
+  d.appendChild(btn);
 }
 
 	
@@ -1836,6 +1842,13 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     const arrayBuffer = await file.arrayBuffer();
     const tiff = await GeoTIFF.fromArrayBuffer(arrayBuffer);
     const image = await tiff.getImage();
+
+    const bbox = image.getBoundingBox();
+
+    bounds.minX = bbox[0]; bounds.minY = bbox[1];
+    bounds.maxX = bbox[2]; bounds.maxY = bbox[3];
+
+    const width = image.getWidth(), height = image.getHeight();
 	const geoKeys = image.getGeoKeys() || {};
 	const fd = image.fileDirectory;
 	const epsg = geoKeys.GeographicTypeGeoKey || geoKeys.ProjectedCSTypeGeoKey || null;
@@ -1858,12 +1871,6 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
 	Compression: ${fd.Compression} | Photometric: ${fd.PhotometricInterpretation} | Tiled: ${!!fd.TileWidth}
 	${warnings.length ? warnings.join('\n') : '✅ Kelihatan normal'}`
 	);
-    const bbox = image.getBoundingBox();
-
-    bounds.minX = bbox[0]; bounds.minY = bbox[1];
-    bounds.maxX = bbox[2]; bounds.maxY = bbox[3];
-
-    const width = image.getWidth(), height = image.getHeight();
 
     const MAX_SIDE = 6000;
     const longest = Math.max(width, height);
