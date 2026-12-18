@@ -1812,6 +1812,18 @@ function toggleGeoTiffPopup() {
   if (pop) pop.classList.toggle('show');
 }
 
+function showGeoTiffInfo(text) {
+  let d = document.getElementById('geotiff-info');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'geotiff-info';
+    d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(0,0,0,.8);color:#fff;padding:8px 10px;font:12px monospace;white-space:pre-line;border-radius:6px;max-width:92vw';
+    document.body.appendChild(d);
+  }
+  d.textContent = text;
+}
+
+	
 document.getElementById('geotiff-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1824,6 +1836,30 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     const arrayBuffer = await file.arrayBuffer();
     const tiff = await GeoTIFF.fromArrayBuffer(arrayBuffer);
     const image = await tiff.getImage();
+	const width = image.getWidth(), height = image.getHeight();
+	const bbox = image.getBoundingBox();
+	const geoKeys = image.getGeoKeys() || {};
+	const fd = image.fileDirectory;
+	const epsg = geoKeys.GeographicTypeGeoKey || geoKeys.ProjectedCSTypeGeoKey || null;
+	
+	const warnings = [];
+	if (!epsg) warnings.push('⚠️ CRS/EPSG tidak ada, kemungkinan koordinat LOKAL');
+	if (epsg && epsg !== 4326) warnings.push(`⚠️ EPSG:${epsg}, bukan 4326, convert dulu di Streamlit`);
+	if (Math.abs(bbox[0]) > 180 || Math.abs(bbox[1]) > 90)
+	  warnings.push('⚠️ Bounds bukan derajat, ini UTM/meter, peta bakal meleset');
+	if (Math.abs(bbox[2] - bbox[0]) < 0.000001 || Math.abs(bbox[3] - bbox[1]) < 0.000001)
+	  warnings.push('⚠️ Bounds kosong / 0, georeference hilang');
+	if (image.getSamplesPerPixel() === 1) warnings.push('⚠️ 1 band, kemungkinan colormap/grayscale');
+	if (image.getBitsPerSample() !== 8) warnings.push(`⚠️ ${image.getBitsPerSample()}-bit, bukan 8-bit`);
+	
+	showGeoTiffInfo(
+	`File: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)
+	Size: ${width} x ${height} x ${image.getSamplesPerPixel()}b, ${image.getBitsPerSample()}-bit
+	EPSG: ${epsg ?? 'tidak ada'}
+	Bounds: ${bbox.map(v => v.toFixed(6)).join(', ')}
+	Compression: ${fd.Compression} | Photometric: ${fd.PhotometricInterpretation} | Tiled: ${!!fd.TileWidth}
+	${warnings.length ? warnings.join('\n') : '✅ Kelihatan normal'}`
+	);
     const bbox = image.getBoundingBox();
 
     bounds.minX = bbox[0]; bounds.minY = bbox[1];
@@ -1877,6 +1913,7 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     draw();
   } catch (err) {
     console.error(err);
+	showGeoTiffInfo(`❌ Gagal baca TIF\nFile: ${file.name}\nError: ${err.message || err}`);
   }
 });
 
