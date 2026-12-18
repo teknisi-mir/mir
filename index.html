@@ -1869,7 +1869,7 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
 	EPSG: ${epsg ?? 'tidak ada'}
 	Bounds: ${bbox.map(v => v.toFixed(6)).join(', ')}
 	Compression: ${fd.Compression} | Photometric: ${fd.PhotometricInterpretation} | Tiled: ${!!fd.TileWidth}
-	${warnings.length ? warnings.join('\n') : '✅ Kelihatan normal'}`
+	${warnings.length ? warnings.join('\n') : '✅ Tampaknya oke'}`
 	);
 
     const MAX_SIDE = 6000;
