@@ -1860,10 +1860,6 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     const image = await tiff.getImage();
 
     const bbox = image.getBoundingBox();
-
-    bounds.minX = bbox[0]; bounds.minY = bbox[1];
-    bounds.maxX = bbox[2]; bounds.maxY = bbox[3];
-
     const width = image.getWidth(), height = image.getHeight();
     const geoKeys = image.getGeoKeys() || {};
     const fd = image.fileDirectory;
@@ -1871,9 +1867,9 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
 
     const warnings = [];
     if (!epsg) warnings.push('⚠️ CRS/EPSG tidak ada, kemungkinan koordinat LOKAL');
-    if (epsg && epsg !== 4326) warnings.push(`⚠️ EPSG:${epsg}, bukan 4326, convert dulu di Streamlit`);
+    if (epsg && epsg !== 4326) warnings.push(`⚠️ EPSG:${epsg}, bukan 4326, convert di Streamlit`);
     if (Math.abs(bbox[0]) > 180 || Math.abs(bbox[1]) > 90)
-      warnings.push('⚠️ Bounds bukan derajat, ini UTM/meter, peta bakal meleset');
+      warnings.push('⚠️ Bounds bukan derajat, ini UTM/meter, convert di streamlit');
     if (Math.abs(bbox[2] - bbox[0]) < 0.000001 || Math.abs(bbox[3] - bbox[1]) < 0.000001)
       warnings.push('⚠️ Bounds kosong / 0, georeference hilang');
     //if (image.getSamplesPerPixel() === 1) warnings.push('⚠️ 1 band, kemungkinan colormap/grayscale');
@@ -1890,6 +1886,19 @@ ${warnings.length ? warnings.join('\n') : '✅'}`
     infoShown = true;
 
     await new Promise(r => setTimeout(r, 50));
+	const isLatLon =
+	  bbox.every(Number.isFinite) &&
+	  bbox[0] >= -180 && bbox[2] <= 180 &&
+	  bbox[1] >= -90  && bbox[3] <= 90 &&
+	  bbox[2] > bbox[0] && bbox[3] > bbox[1];
+	
+	if (!isLatLon) {
+	  setRgbProgress('⛔ RGB dihentikan: bounds bukan lat/lon');
+	  return;
+	}
+	
+	bounds.minX = bbox[0]; bounds.minY = bbox[1];
+	bounds.maxX = bbox[2]; bounds.maxY = bbox[3];
 
     const MAX_SIDE = 6000;
     const longest = Math.max(width, height);
