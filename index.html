@@ -1552,7 +1552,7 @@ Size: ${width} x ${height} x ${image.getSamplesPerPixel()}b, ${image.getBitsPerS
 EPSG: ${epsg ?? 'tidak ada'}
 Bounds: ${bbox.map(v => v.toFixed(6)).join(', ')}
 Compression: ${fd.Compression} | Photometric: ${fd.PhotometricInterpretation} | Tiled: ${!!fd.TileWidth}
-${warnings.length ? warnings.join('\n') : '✅ Tampaknya oke'}`
+${warnings.length ? warnings.join('\n') : '✅'}`
     );
     infoShown = true;
     await new Promise(r => setTimeout(r, 50));
