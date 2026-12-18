@@ -1869,7 +1869,7 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     if (!epsg) warnings.push('⚠️ CRS/EPSG tidak ada, kemungkinan koordinat LOKAL');
     if (epsg && epsg !== 4326) warnings.push(`⚠️ EPSG:${epsg}, bukan 4326, convert di Streamlit`);
     if (Math.abs(bbox[0]) > 180 || Math.abs(bbox[1]) > 90)
-      warnings.push('⚠️ Bounds bukan derajat, ini UTM/meter, convert di streamlit');
+      warnings.push('⚠️ Bounds bukan lat/lon, ini UTM/meter, convert di streamlit');
     if (Math.abs(bbox[2] - bbox[0]) < 0.000001 || Math.abs(bbox[3] - bbox[1]) < 0.000001)
       warnings.push('⚠️ Bounds kosong / 0, georeference hilang');
     //if (image.getSamplesPerPixel() === 1) warnings.push('⚠️ 1 band, kemungkinan colormap/grayscale');
@@ -3296,6 +3296,6 @@ document.querySelectorAll('.speed-txt').forEach(el=>{
 });
 
 </script>
-<footer>© 2026 GPRZ | v3.7</footer>
+<footer>© 2026 GPRZ | v3.8</footer>
 </body>
 </html>
