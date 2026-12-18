@@ -1836,8 +1836,6 @@ document.getElementById('geotiff-input').addEventListener('change', async (e) =>
     const arrayBuffer = await file.arrayBuffer();
     const tiff = await GeoTIFF.fromArrayBuffer(arrayBuffer);
     const image = await tiff.getImage();
-	const width = image.getWidth(), height = image.getHeight();
-	const bbox = image.getBoundingBox();
 	const geoKeys = image.getGeoKeys() || {};
 	const fd = image.fileDirectory;
 	const epsg = geoKeys.GeographicTypeGeoKey || geoKeys.ProjectedCSTypeGeoKey || null;
