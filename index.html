@@ -1889,7 +1889,6 @@ ${warnings.length ? warnings.join('\n') : '✅'}`
     );
     infoShown = true;
 
-    // biar popup info sempat tampil dulu sebelum decode berat
     await new Promise(r => setTimeout(r, 50));
 
     const MAX_SIDE = 6000;
