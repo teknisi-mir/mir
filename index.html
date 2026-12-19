@@ -1472,14 +1472,16 @@ async function loadDynamicGeoTiff() {
 
   try {
     await loadGeoTiffFromUrl(localUrl, { useCache, baseUrl: localBase });
-  } catch (err) {
-    console.warn(`[GeoTiff] Lokal gagal (${err.message}), fallback ke server: ${remoteUrl}`, err);
-    try {
-      await loadGeoTiffFromUrl(remoteUrl, { useCache, baseUrl: remoteBase });
-    } catch (err2) {
-      console.error(`[GeoTiff] Server juga gagal:`, err2);
-    }
-  }
+	} catch (err) {
+	  console.warn(`[GeoTiff] Lokal gagal (${err.message}), fallback ke server: ${remoteUrl}`, err);
+	  const statusEl = document.getElementById('geotiff-status-text');
+	  if (statusEl) { statusEl.style.display = 'block'; statusEl.style.color = '#ffeb3b'; statusEl.textContent = 'Lokal gagal, coba server...'; }
+	  try {
+	    await loadGeoTiffFromUrl(remoteUrl, { useCache, baseUrl: remoteBase });
+	  } catch (err2) {
+	    console.error(`[GeoTiff] Server juga gagal:`, err2);
+	  }
+	}
 }
 
 async function loadGeoTiffFromUrl(url, opts = {}) {
@@ -1630,7 +1632,7 @@ ${warnings.length ? warnings.join('\n') : '✅'}`
     if (infoShown && err.message !== 'Bounds bukan lat/lon') {
       setRgbProgress(`❌ RGB gagal: ${err.message || err}`);
     }
-    if (statusEl) { statusEl.textContent = 'Gagal: ' + err.message; statusEl.style.color = '#ffb3ba'; }
+    if (statusEl) { statusEl.textContent = `Gagal [${cacheKey}]: ${err.message}`; statusEl.style.color = '#ffb3ba'; }
     if (btnEl) btnEl.disabled = false;
     throw err;
   }
