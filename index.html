@@ -502,26 +502,28 @@
 </button>
 
 <div class="overlay" id="popup" onclick="if(event.target===this)closeDownload()">
-  <div class="popup" style="max-width:420px;padding:0;overflow:hidden;position:relative">
-    <button onclick="closeDownload()" style="
-      position:absolute;top:10px;right:10px;z-index:2;width:32px;height:32px;
-      border:0;border-radius:50%;cursor:pointer;font-size:16px;font-weight:800;
-      background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)">✕</button>
+  <div class="popup" style="max-width:400px;width:92vw;padding:0;overflow:hidden;position:relative;border-radius:18px">
+    <button onclick="closeDownload()" title="Tutup" style="
+      position:absolute;top:6px;right:8px;z-index:2;width:24px;height:24px;
+      border:0;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;
+      background:transparent;color:#64748b;opacity:.55;transition:.15s"
+      onmouseover="this.style.opacity=1;this.style.background='rgba(0,0,0,.06)'"
+      onmouseout="this.style.opacity=.55;this.style.background='transparent'">✕</button>
 
-    <div id="dl-loading" style="padding:48px 24px;color:#111">
-      <div style="font-size:36px">⏳</div>
+    <div id="dl-loading" style="padding:40px 24px;color:#fff;text-align:center">
+      <div style="font-size:32px">⏳</div>
       <p style="margin-top:10px;font-size:14px">Menghubungi server...</p>
       <p id="dl-url" style="font-size:12px;opacity:.6;margin-top:4px"></p>
     </div>
 
-    <div id="dl-error" style="display:none;padding:40px 24px;color:#111">
-      <div style="font-size:40px">⚠️</div>
+    <div id="dl-error" style="display:none;padding:36px 24px;color:#fff;text-align:center">
+      <div style="font-size:36px">⚠️</div>
       <h3 style="margin:10px 0">Server Tidak Merespon</h3>
       <p id="dl-error-msg" style="font-size:13px;line-height:1.6;opacity:.8"></p>
-      <button class="close" style="margin-top:18px" onclick="openDownload()">Coba Lagi</button>
+      <button class="close" style="margin-top:16px" onclick="openDownload()">Coba Lagi</button>
     </div>
 
-    <iframe id="dl-frame" style="display:none;width:100%;height:480px;border:0;background:#f1f5f9"></iframe>
+    <iframe id="dl-frame" style="display:none;width:100%;height:408px;border:0;background:#f1f5f9"></iframe>
   </div>
 </div>
   
@@ -2331,6 +2333,19 @@ function triggerAutoReconnect(reasonText) {
   reconnectTimer = setTimeout(() => { if (!userIntentionalDisconnect) connectMQTT(); }, reconnectInterval);
 }
 
+async function tryUrl(url, ms = 3000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function openDownload() {
   const popup = document.getElementById('popup');
   const loading = document.getElementById('dl-loading');
@@ -2346,24 +2361,25 @@ async function openDownload() {
     return showDlError('Belum ada profil koneksi yang dipilih. Pilih profil dulu, baru download.');
   }
 
-  const url = `http://${currentProfile.ip}:5000/`;
-  document.getElementById('dl-url').textContent = url;
+  const candidates = [
+    `http://${currentProfile.ip}:5000/`,
+    `http://${currentProfile.ip}/mir/`
+  ];
 
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
-    clearTimeout(timer);
-
-    loading.style.display = 'none';
-    frame.src = url;
-    frame.style.display = 'block';
-  } catch (e) {
-    const msg = e.name === 'AbortError'
-      ? `Timeout 5 detik ke ${url}<br>Kemungkinan service web.py belum jalan / belum ready di server.`
-      : `Gagal konek ke ${url}<br><b>${e.message}</b><br>Kemungkinan service web.py belum jalan, atau port 5000 ketutup.`;
-    showDlError(msg);
+  for (const url of candidates) {
+    document.getElementById('dl-url').textContent = 'Mencoba ' + url;
+    if (await tryUrl(url)) {
+      loading.style.display = 'none';
+      frame.src = url;
+      frame.style.display = 'block';
+      return;
+    }
   }
+
+  showDlError(
+    `Dua-duanya gagal:<br><b>${candidates[0]}</b><br><b>${candidates[1]}</b><br><br>` +
+    `Kemungkinan service web.py belum jalan, atau proxy /mir/ di Nginx belum dipasang.`
+  );
 }
 
 function showDlError(msg) {
