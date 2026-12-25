@@ -2352,7 +2352,7 @@ async function openDownload() {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
-    await fetch(url, { signal: ctrl.signal });
+    await fetch(url, { mode: 'no-cors', signal: ctrl.signal });
     clearTimeout(timer);
 
     loading.style.display = 'none';
