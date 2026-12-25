@@ -374,6 +374,41 @@
 	  white-space: nowrap;
 	  pointer-events: none;
 	}
+.btn{
+  position:fixed;
+  top:77px;          
+  right:15px;        
+  left:auto;
+  transform:none;
+  width:54px;        
+  z-index:10;
+
+  background:none;
+  border:none;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  padding:6px 0;
+  cursor:pointer;
+  transition:.2s;
+  display:flex;
+  justify-content:center;
+}
+.btn:hover{
+  background:none;
+  transform:translateY(2px);
+  opacity:.85;
+}
+.btn:active{ transform:scale(.9); }
+.btn svg{ width:28px; height:28px; display:block; }
+@media (max-width: 600px) {
+  .btn{
+    top:62px;       
+    right:10px;
+    width:44px;
+  }
+  .btn svg{ width:24px; height:24px; }
+}
 </style>
 </head>
 <body>
@@ -439,6 +474,17 @@
 
   <canvas id="canvas"></canvas>
   <div id="compass"><span>N</span><div class="arrow"></div></div>
+
+<button class="btn" onclick="document.getElementById('popup').classList.add('show')" title="Download">
+  <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#fff" stroke-width="5">
+      <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>
+    </g>
+    <g stroke="#111" stroke-width="2.5">
+      <path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>
+    </g>
+  </svg>
+</button>
   
 <div id="popup-geotiff">
   <div class="popup-header">
